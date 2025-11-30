@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mobile-First Responsive Layout</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    /* 
+       MOBILE-FIRST BASE STYLES (default)
+       - */
+
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .app {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      background: #1d4ed8;
+      color: white;
+      padding: 16px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    /* Layout container */
+    .layout {
+      display: flex;
+      flex-direction: column; /* mobile = stacked layout */
+      padding: 16px;
+      gap: 16px;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: #e5e7eb;
+      padding: 16px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .sidebar h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding-left: 0;
+    }
+
+    .sidebar li {
+      margin-bottom: 8px;
+      padding: 6px 0;
+    }
+
+    /* Content */
+    .content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .content h1 {
+      margin-top: 0;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .card {
+      background: #f9fafb;
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+    }
+
+    /* ------------------------------------------
+       DESKTOP & TABLET LAYOUT
+       Using min-width media queries (mobile-first)
+    ------------------------------------------ */
+
+    @media (min-width: 768px) {
+      .layout {
+        flex-direction: row; /* sidebar left + content right */
+      }
+
+      .sidebar {
+        width: 260px;
+        flex-shrink: 0; /* don't shrink */
+      }
+    }
+
+    @media (min-width: 900px) {
+      .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 1100px) {
+      .card-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>Mobile-First Responsive Layout</header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <h2>Sidebar</h2>
+        <ul>
+          <li>Dashboard</li>
+          <li>Projects</li>
+          <li>Tasks</li>
+          <li>Teams</li>
+          <li>Reports</li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <h1>Welcome to the Mobile-First Layout</h1>
+        <p>
+          This layout is designed using a <strong>mobile-first approach</strong>.  
+          On small screens, the sidebar and content stack vertically.  
+          On larger screens (tablets/desktops), the layout becomes two columns.
+        </p>
+
+        <section class="card-grid">
+          <div class="card">
+            <h3>Mobile-First</h3>
+            <p>The layout starts with simple mobile styles.</p>
+          </div>
+
+          <div class="card">
+            <h3>Media Queries</h3>
+            <p>We add breakpoints for tablets and desktops.</p>
+          </div>
+
+          <div class="card">
+            <h3>Flexible Grid</h3>
+            <p>Card layout becomes 1 → 2 → 3 columns based on screen size.</p>
+          </div>
+
+          <div class="card">
+            <h3>Sidebar</h3>
+            <p>Moves to the left when screen is big enough.</p>
+          </div>
+
+          <div class="card">
+            <h3>Smooth Scaling</h3>
+            <p>Padding, grids, layout adjust nicely.</p>
+          </div>
+
+          <div class="card">
+            <h3>Real-World Ready</h3>
+            <p>This is the pattern used in dashboards.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

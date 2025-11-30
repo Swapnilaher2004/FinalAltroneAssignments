@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Event Delegation in JavaScript</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+      background: white;
+      padding: 24px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      margin-bottom: 12px;
+      font-size: 1.6rem;
+    }
+
+    p {
+      margin-bottom: 16px;
+      font-size: 1rem;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    #todoList {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+    }
+
+    #todoList li {
+      padding: 12px 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    #todoList li:hover {
+      background: #eef2ff;
+    }
+
+    .delete-btn {
+      padding: 6px 10px;
+      background: #ef4444;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .delete-btn:hover {
+      background: #dc2626;
+    }
+
+    form {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #d1d5db;
+      font-size: 0.95rem;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background: #1d4ed8;
+      color: white;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    button:hover {
+      background: #1e40af;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Event Delegation in JavaScript</h1>
+
+    <p>
+      <strong>Event delegation</strong> is a JavaScript technique where instead of attaching event
+      listeners to multiple individual elements, you attach a single event listener to their parent.
+      The parent catches the event as it “bubbles up”.  
+      This method improves performance and works for dynamically added elements.
+    </p>
+
+    <p>
+      Below is a working example using event delegation on a <code>&lt;ul&gt;</code>.
+      New items added to the list are automatically clickable without needing extra listeners.
+    </p>
+
+    <form id="addForm">
+      <input id="taskInput" type="text" placeholder="Add a task..." required />
+      <button type="submit">Add</button>
+    </form>
+
+    <ul id="todoList"></ul>
+  </div>
+
+  <script>
+    const list = document.getElementById("todoList");
+    const form = document.getElementById("addForm");
+    const input = document.getElementById("taskInput");
+
+    function addItem(text) {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        <span class="task-text">${text}</span>
+        <button class="delete-btn">Delete</button>
+      `;
+      list.appendChild(li);
+    }
+
+    // Pre-added items
+    addItem("Learn JavaScript");
+    addItem("Practice Event Delegation");
+    addItem("Build React Projects");
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      addItem(input.value.trim());
+      input.value = "";
+    });
+
+    /*
+      EVENT DELEGATION
+      Single listener on <ul> handles all clicks.
+      Detects if user clicked the delete button or the task.
+    */
+    list.addEventListener("click", (event) => {
+      const target = event.target;
+
+      if (target.classList.contains("delete-btn")) {
+        const li = target.closest("li");
+        li.remove();
+        return;
+      }
+
+      if (target.classList.contains("task-text")) {
+        const text = target.textContent;
+        alert("Clicked Task: " + text);
+        return;
+      }
+
+      if (target.tagName === "LI") {
+        const text = target.querySelector(".task-text").textContent;
+        alert("Clicked Task: " + text);
+      }
+    });
+  </script>
+</body>
+</html>

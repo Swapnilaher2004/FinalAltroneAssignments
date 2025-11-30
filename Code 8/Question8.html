@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>XSS Demo - Unsafe vs Safe Rendering</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 8px;
+      font-size: 1.7rem;
+    }
+
+    h2 {
+      margin-top: 24px;
+      margin-bottom: 8px;
+      font-size: 1.3rem;
+    }
+
+    p {
+      margin-bottom: 10px;
+      color: #4b5563;
+      line-height: 1.5;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: white;
+      padding: 16px;
+      border-radius: 10px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      font-family: monospace;
+      font-size: 0.9rem;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      resize: vertical;
+    }
+
+    button {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-top: 10px;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #111827;
+      color: white;
+    }
+
+    .output {
+      margin-top: 10px;
+      padding: 10px;
+      min-height: 60px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .output-unsafe {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+    }
+
+    .output-safe {
+      background: #ecfdf5;
+      border: 1px solid #bbf7d0;
+    }
+
+    code {
+      background: #e5e7eb;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    .danger-text {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+
+    .safe-text {
+      color: #047857;
+      font-weight: 600;
+    }
+
+    .example-box {
+      background: #111827;
+      color: #e5e7eb;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>XSS Demo – Unsafe vs Safe Rendering of User Input</h1>
+
+    <p>
+      <strong>XSS (Cross-Site Scripting)</strong> happens when a web page takes user input
+      and renders it as HTML or JavaScript <strong>without proper sanitization or escaping</strong>.
+      An attacker can inject code like <code>&lt;script&gt;alert("Hacked")&lt;/script&gt;</code>
+      which then runs in other users’ browsers.
+    </p>
+
+    <p>
+      As a frontend developer, you prevent XSS by:
+      escaping user input, avoiding direct <code>innerHTML</code> usage,
+      and using libraries like DOMPurify when you really need to render HTML safely.
+    </p>
+
+    <h2>Try entering this payload in the boxes below:</h2>
+    <div class="example-box">
+      &lt;strong&gt;Hello&lt;/strong&gt; &lt;script&gt;alert("XSS")&lt;/script&gt;
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <h2>1. Unsafe Rendering (vulnerable)</h2>
+        <p>
+          This example uses <code>innerHTML</code> directly with user input.
+          If you paste a <code>&lt;script&gt;</code> tag here, it will run.
+          This is <span class="danger-text">NOT SAFE</span>.
+        </p>
+
+        <textarea id="unsafeInput" placeholder="Type some HTML or a script payload here..."></textarea>
+        <button class="btn-primary" id="renderUnsafeBtn">Render UNSAFE</button>
+
+        <div class="output output-unsafe" id="unsafeOutput"></div>
+
+        <p style="margin-top: 12px; font-size: 0.9rem;">
+          Code (simplified):
+        </p>
+        <div class="example-box">
+          const input = unsafeInput.value;<br />
+          unsafeOutput.innerHTML = input; // vulnerable
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>2. Safe Rendering (escaped / sanitized)</h2>
+
+        <p>
+          Below are two safe ways:
+        </p>
+        <ul style="margin-bottom: 8px; padding-left: 16px; font-size: 0.95rem;">
+          <li><strong>Plain text</strong> using <code>textContent</code> (no HTML at all)</li>
+          <li><strong>Sanitized HTML</strong> using DOMPurify (bad tags removed)</li>
+        </ul>
+
+        <textarea id="safeInput" placeholder="Same payload as left side..."></textarea>
+
+        <button class="btn-secondary" id="renderSafeTextBtn">Render as plain text (safest)</button>
+        <button class="btn-primary" id="renderSafeHtmlBtn">Render as sanitized HTML</button>
+
+        <div class="output output-safe" id="safeOutput"></div>
+
+        <p style="margin-top: 12px; font-size: 0.9rem;">
+          Code (simplified):
+        </p>
+        <div class="example-box">
+          // safest: no HTML, plain text only<br />
+          safeOutput.textContent = input;<br /><br />
+
+          // or sanitized HTML<br />
+          const clean = DOMPurify.sanitize(input);<br />
+          safeOutput.innerHTML = clean;
+        </div>
+
+        <p style="margin-top: 10px;">
+          This is <span class="safe-text">SAFE</span> when used correctly.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOMPurify CDN for sanitization demo -->
+  <script src="https://unpkg.com/dompurify@3.1.6/dist/purify.min.js"></script>
+
+  <script>
+    // UNSAFE EXAMPLE: uses innerHTML directly (vulnerable to XSS)
+    const unsafeInput = document.getElementById("unsafeInput");
+    const unsafeOutput = document.getElementById("unsafeOutput");
+    const renderUnsafeBtn = document.getElementById("renderUnsafeBtn");
+
+    renderUnsafeBtn.addEventListener("click", () => {
+      const value = unsafeInput.value;
+      unsafeOutput.innerHTML = value; // vulnerable: user-controlled HTML is executed
+    });
+
+    // SAFE EXAMPLES
+    const safeInput = document.getElementById("safeInput");
+    const safeOutput = document.getElementById("safeOutput");
+    const renderSafeTextBtn = document.getElementById("renderSafeTextBtn");
+    const renderSafeHtmlBtn = document.getElementById("renderSafeHtmlBtn");
+
+    // 1) Safest: render as plain text (no HTML at all)
+    renderSafeTextBtn.addEventListener("click", () => {
+      const value = safeInput.value;
+      safeOutput.textContent = value; // browser escapes everything
+    });
+
+    // 2) Safe but allows some HTML: sanitize with DOMPurify
+    renderSafeHtmlBtn.addEventListener("click", () => {
+      const value = safeInput.value;
+      const clean = DOMPurify.sanitize(value); // removes scripts, on* handlers, etc.
+      safeOutput.innerHTML = clean;
+    });
+  </script>
+</body>
+</html>
